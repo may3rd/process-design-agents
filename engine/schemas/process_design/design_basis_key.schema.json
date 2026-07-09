@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openclaw.local/schemas/process-design/design_basis_key.schema.json",
+  "title": "Design Basis Key",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["project", "design_conditions", "utilities", "site", "material_selection"],
+  "properties": {
+    "project": { "type": "string", "minLength": 1 },
+    "document_no": { "type": "string" },
+    "revision": { "type": "string" },
+    "date": { "type": "string" },
+    "study_status": { "type": "string" },
+    "selected_concept": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "source": { "type": "string" }
+      }
+    },
+    "design_conditions": {
+      "type": "object",
+      "required": ["steam", "feedwater", "fuel"],
+      "properties": {
+        "steam": { "type": "object" },
+        "feedwater": { "type": "object" },
+        "fuel": { "type": "object" }
+      }
+    },
+    "utilities": { "type": "object" },
+    "site": { "type": "object" },
+    "material_selection": { "type": "object" }
+  }
+}

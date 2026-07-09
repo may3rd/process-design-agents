@@ -1,0 +1,14 @@
+# Process Design Agents — engine runtime dependencies
+# Scientific / process engineering stack
+CoolProp>=6.6
+thermo>=0.2.27
+chemicals>=1.1
+fluids>=1.0.25
+numpy>=1.26
+scipy>=1.11
+# Report generation
+python-docx>=1.1
+# Schema validation
+jsonschema>=4.21
+# Tests
+pytest>=8.0

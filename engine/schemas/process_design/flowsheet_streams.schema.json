@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openclaw.local/schemas/process-design/flowsheet_streams.schema.json",
+  "title": "Flowsheet Streams",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["project", "selected_concept", "equipment"],
+  "properties": {
+    "project": { "type": "string", "minLength": 1 },
+    "selected_concept": { "type": "string", "minLength": 1 },
+    "equipment": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "type", "service", "streams_in", "streams_out"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "type": { "type": "string", "minLength": 1 },
+          "service": { "type": "string", "minLength": 1 },
+          "streams_in": { "type": "array", "items": { "type": ["string", "number"] } },
+          "streams_out": { "type": "array", "items": { "type": ["string", "number"] } }
+        }
+      }
+    },
+    "streams": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": ["string", "number"] }
+        }
+      }
+    }
+  }
+}

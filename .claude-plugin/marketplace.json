@@ -1,0 +1,27 @@
+{
+  "name": "process-design-marketplace",
+  "owner": {
+    "name": "Maetee",
+    "email": "may3rd@gmail.com"
+  },
+  "metadata": {
+    "description": "Marketplace hosting the Process Design Agents plugin for preliminary chemical process design.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "process-design-agents",
+      "source": "./",
+      "description": "Orchestrator + 12 specialist subagents for preliminary chemical process design, with a deterministic Python engine (CoolProp sizing, API 521 relief, cost) and JSON-Schema contracts.",
+      "version": "0.1.0",
+      "category": "engineering",
+      "keywords": [
+        "process-engineering",
+        "chemical-engineering",
+        "equipment-sizing",
+        "relief-sizing",
+        "multi-agent"
+      ]
+    }
+  ]
+}

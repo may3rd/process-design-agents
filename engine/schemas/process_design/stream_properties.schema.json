@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openclaw.local/schemas/process-design/stream_properties.schema.json",
+  "title": "Stream Properties",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["project", "phase", "streams"],
+  "properties": {
+    "project": { "type": "string", "minLength": 1 },
+    "phase": { "type": "string", "minLength": 1 },
+    "basis": { "type": "object" },
+    "streams": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "from", "to", "properties"],
+        "properties": {
+          "id": { "type": ["string", "number"] },
+          "name": { "type": "string", "minLength": 1 },
+          "from": { "type": "string", "minLength": 1 },
+          "to": { "type": "string", "minLength": 1 },
+          "stream_type": { "type": "string" },
+          "properties": {
+            "type": "object",
+            "required": ["mass_flow", "temperature", "pressure"],
+            "properties": {
+              "mass_flow": { "type": "object" },
+              "temperature": { "type": "object" },
+              "pressure": { "type": "object" }
+            }
+          },
+          "compositions": { "type": "object" }
+        }
+      }
+    }
+  }
+}

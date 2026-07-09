@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openclaw.local/schemas/process-design/requirements.schema.json",
+  "title": "Requirements",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "project_name",
+    "objective",
+    "capacity",
+    "feed",
+    "product",
+    "fuel",
+    "missing_information",
+    "clarifications_required"
+  ],
+  "properties": {
+    "project_name": { "type": "string", "minLength": 1 },
+    "objective": { "type": "string", "minLength": 1 },
+    "problem_statement_summary": { "type": "string" },
+    "capacity": {
+      "type": "object",
+      "required": ["normal_steam_kg_h", "design_steam_kg_h"],
+      "properties": {
+        "normal_steam_kg_h": { "type": ["number", "integer"] },
+        "design_steam_kg_h": { "type": ["number", "integer"] },
+        "turndown_pct": { "type": ["number", "integer", "null"] },
+        "annual_hours": { "type": ["number", "integer", "null"] }
+      }
+    },
+    "feed": {
+      "type": "object",
+      "required": ["temperature_c", "pressure_barg", "compositions"],
+      "properties": {
+        "temperature_c": { "type": ["number", "integer", "null"] },
+        "pressure_barg": { "type": ["number", "integer", "null"] },
+        "compositions": { "type": "object" }
+      }
+    },
+    "product": {
+      "type": "object",
+      "required": ["pressure_barg", "phase"],
+      "properties": {
+        "temperature_c": { "type": ["number", "integer", "null"] },
+        "pressure_barg": { "type": ["number", "integer"] },
+        "phase": { "type": "string", "minLength": 1 }
+      }
+    },
+    "fuel": { "type": "object" },
+    "missing_information": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "clarifications_required": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "source_notes": { "type": "object" }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openclaw.local/schemas/process-design/cost_estimate.schema.json",
+  "title": "Cost Estimate",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["project", "estimate_class", "accuracy_range", "equipment_costs"],
+  "properties": {
+    "project": { "type": "string", "minLength": 1 },
+    "estimate_class": { "type": "string", "minLength": 1 },
+    "accuracy_range": { "type": "string", "minLength": 1 },
+    "cost_year": { "type": ["integer", "number"] },
+    "equipment_costs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "description", "installed_cost_usd"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "description": { "type": "string", "minLength": 1 },
+          "installed_cost_usd": { "type": "number", "minimum": 0 },
+          "cost_basis_status": { "type": "string" },
+          "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}

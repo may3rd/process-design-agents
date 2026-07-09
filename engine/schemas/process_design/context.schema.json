@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openclaw.local/process-design/context.schema.json",
+  "title": "Process Design Context",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "project_name",
+    "project_dir",
+    "created_at",
+    "updated_at",
+    "status",
+    "phases_completed",
+    "current_agent",
+    "execution_mode",
+    "dry_run",
+    "gate_state",
+    "notes"
+  ],
+  "properties": {
+    "project_name": { "type": "string", "minLength": 1 },
+    "project_dir": { "type": "string", "minLength": 1 },
+    "problem_statement": { "type": "string" },
+    "created_at": { "type": "string", "minLength": 1 },
+    "updated_at": { "type": "string", "minLength": 1 },
+    "status": {
+      "type": "string",
+      "enum": ["active", "waiting_for_user", "complete", "failed", "blocked"]
+    },
+    "study_status": {
+      "type": "string",
+      "enum": ["conceptual", "screening", "fead", "detailed", "as-built"],
+      "description": "Maturity stage of the study. Determines what assumptions are warranted and what estimate class applies."
+    },
+    "phases_completed": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "00_requirements",
+          "01_concept",
+          "02_components",
+          "03_design_basis",
+          "04_flowsheet",
+          "05_equipment_catalog",
+          "06_stream_properties",
+          "07_sizing",
+          "08_relief",
+          "08_safety_review",
+          "09_cost",
+          "final",
+          "08_safety"
+        ],
+        "description": "08_safety is a legacy alias for 08_relief. Both forms may appear; validators treat them as equivalent."
+      },
+      "uniqueItems": true
+    },
+    "current_phase": {
+      "type": ["string", "null"],
+      "enum": [
+        "00_requirements",
+        "01_concept",
+        "01_concept_gate",
+        "02_components",
+        "03_design_basis",
+        "04_flowsheet",
+        "05_equipment_catalog",
+        "06_stream_properties",
+        "07_sizing",
+        "08_relief",
+        "08_safety_review",
+        "08_safety",
+        "gate2_review",
+        "09_cost",
+        "final",
+        null
+      ]
+    },
+    "current_agent": { "type": "string", "minLength": 1 },
+    "execution_mode": { "type": "string", "minLength": 1 },
+    "dry_run": { "type": "boolean" },
+    "gate_state": {
+      "type": "object",
+      "required": ["gate1", "gate2"],
+      "additionalProperties": true,
+      "properties": {
+        "gate1": {
+          "type": "string",
+          "enum": ["pending", "awaiting_user", "approved", "rework_requested"]
+        },
+        "gate2": {
+          "type": "string",
+          "enum": ["not_applicable", "awaiting_user", "approved", "rework_requested"]
+        }
+      }
+    },
+    "selected_concept": {
+      "type": ["string", "null"],
+      "description": "Must be set when gate1=approved. Write via apply_gate_decision.py rather than manual context writes."
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

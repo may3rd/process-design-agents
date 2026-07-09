@@ -1,0 +1,59 @@
+{
+  "_comment": "Material selection guidelines based on temperature, corrosion, and service. Sources: NACE, ASME, project experience.",
+  "carbon_steel": {
+    "code": "ASTM A516 Gr 70 / A106 Gr B",
+    "max_temp_c": 425,
+    "min_temp_c": -29,
+    "max_pressure_barg": 200,
+    "typical_uses": ["general process", "non-corrosive hydrocarbons", "steam", "water"],
+    "avoid": ["H2S (NACE MR0175 limits)", "amine service above 90°C", "acidic service", "caustic above 65°C"]
+  },
+  "stainless_304": {
+    "code": "ASTM A240 Type 304 / A312 TP304",
+    "max_temp_c": 800,
+    "min_temp_c": -196,
+    "max_pressure_barg": 200,
+    "typical_uses": ["mild corrosion", "food grade", "cryogenic", "oxidizing environments"],
+    "avoid": ["chloride SCC above 60°C", "strong reducing acids"]
+  },
+  "stainless_316": {
+    "code": "ASTM A240 Type 316L / A312 TP316L",
+    "max_temp_c": 800,
+    "min_temp_c": -196,
+    "max_pressure_barg": 200,
+    "typical_uses": ["chloride environments", "marine", "pharmaceutical", "pulp & paper"],
+    "avoid": ["strong sulfuric acid", "hot concentrated caustic"]
+  },
+  "duplex_2205": {
+    "code": "ASTM A240 S31803 / S32205",
+    "max_temp_c": 300,
+    "min_temp_c": -50,
+    "max_pressure_barg": 300,
+    "typical_uses": ["high chloride", "offshore", "desalination", "high strength requirements"],
+    "avoid": ["above 300°C (embrittlement)", "strong acids"]
+  },
+  "hastelloy_c276": {
+    "code": "ASTM B575 N10276",
+    "max_temp_c": 650,
+    "min_temp_c": -196,
+    "max_pressure_barg": 200,
+    "typical_uses": ["strong acids", "wet chlorine", "oxidizing and reducing environments"],
+    "avoid": ["cost-sensitive projects"]
+  },
+  "titanium_gr2": {
+    "code": "ASTM B265 Gr 2",
+    "max_temp_c": 300,
+    "min_temp_c": -60,
+    "max_pressure_barg": 100,
+    "typical_uses": ["seawater", "hypochlorite", "wet chlorine", "oxidizing media"],
+    "avoid": ["dry chlorine", "HF", "strong reducing acids"]
+  },
+  "selection_rules": {
+    "temperature": "If operating temp > 425°C, consider SS304 or alloy. If < -29°C, use SS304 or LTCS.",
+    "h2s_service": "If H2S partial pressure > 0.3 kPa, follow NACE MR0175/ISO 15156.",
+    "chloride_scc": "If chloride > 50 ppm AND temp > 60°C, avoid SS304. Use 316L or duplex.",
+    "amine_service": "If MEA/DEA/MDEA > 90°C, use SS316L. Below 90°C, CS with PWHT is acceptable.",
+    "caustic": "If NaOH > 50% or temp > 65°C, use nickel alloy (Monel/Inconel).",
+    "cryogenic": "Below -46°C, use SS304. Below -100°C, consider 9% nickel or aluminum."
+  }
+}

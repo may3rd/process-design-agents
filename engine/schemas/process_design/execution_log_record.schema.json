@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openclaw.local/process-design/execution-log-record.schema.json",
+  "title": "Process Design Execution Log Record",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["phase", "agent_id", "status", "timestamp"],
+  "properties": {
+    "phase": {
+      "type": "string",
+      "enum": [
+        "00_requirements",
+        "01_concept",
+        "02_components",
+        "03_design_basis",
+        "04_flowsheet",
+        "05_equipment_catalog",
+        "06_stream_properties",
+        "07_sizing",
+        "08_relief",
+        "08_safety_review",
+        "09_cost",
+        "final",
+        "08_safety"
+      ],
+      "description": "08_safety is a legacy alias for 08_relief. Both forms may appear in logs; validators treat them as equivalent."
+    },
+    "agent_id": { "type": "string", "minLength": 1 },
+    "status": {
+      "type": "string",
+      "enum": ["started", "retrying", "closeout_pending", "completed", "failed", "shortcut"],
+      "description": "Use shortcut only when dry_run=true and specialist-owned phases are skipped or reduced."
+    },
+    "timestamp": { "type": "string", "minLength": 1 },
+    "outputs": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "note": { "type": "string" },
+    "details": {}
+  }
+}

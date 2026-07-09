@@ -1,0 +1,62 @@
+{
+  "_description": "Typical overall heat transfer coefficients (U) for shell-and-tube heat exchangers",
+  "_source": "TEMA standards, Perry's Chemical Engineers Handbook",
+  "_units": "W/m²-K",
+  "heating": {
+    "steam_to_liquid": {
+      "water": {"min": 2000, "typical": 3000, "max": 5000},
+      "organic_solvents": {"min": 1000, "typical": 1500, "max": 2500},
+      "oils": {"min": 300, "typical": 600, "max": 900},
+      "glycol": {"min": 800, "typical": 1200, "max": 1800},
+      "air/gas": {"min": 30, "typical": 60, "max": 120}
+    },
+    "hot_oil_to_liquid": {
+      "water": {"min": 300, "typical": 500, "max": 700},
+      "organic_solvents": {"min": 200, "typical": 400, "max": 600},
+      "oils": {"min": 100, "typical": 200, "max": 350}
+    }
+  },
+  "cooling": {
+    "liquid_to_cooling_water": {
+      "water": {"min": 1500, "typical": 2500, "max": 3500},
+      "light_organics": {"min": 400, "typical": 600, "max": 900},
+      "heavy_organics": {"min": 150, "typical": 300, "max": 500},
+      "ethanol": {"min": 400, "typical": 500, "max": 600},
+      "methanol": {"min": 500, "typical": 700, "max": 900},
+      "ethylene_glycol": {"min": 300, "typical": 450, "max": 600},
+      "ammonia": {"min": 600, "typical": 800, "max": 1000}
+    },
+    "vapor_to_cooling_water": {
+      "condensing_steam": {"min": 2000, "typical": 3000, "max": 5000},
+      "condensing_light_organics": {"min": 800, "typical": 1200, "max": 1800},
+      "condensing_heavy_organics": {"min": 300, "typical": 500, "max": 800},
+      "condensing_ammonia": {"min": 800, "typical": 1100, "max": 1400},
+      "condensing_refrigerants": {"min": 600, "typical": 900, "max": 1200}
+    },
+    "gas_to_cooling_water": {
+      "air": {"min": 30, "typical": 60, "max": 120},
+      "natural_gas": {"min": 40, "typical": 80, "max": 150},
+      "flue_gas": {"min": 20, "typical": 40, "max": 80},
+      "co2_rich_gas": {"min": 30, "typical": 55, "max": 100}
+    }
+  },
+  "liquid_to_liquid": {
+    "water_to_water": {"min": 1500, "typical": 2500, "max": 3500},
+    "water_to_organic": {"min": 300, "typical": 500, "max": 800},
+    "organic_to_organic": {"min": 100, "typical": 250, "max": 400},
+    "oil_to_oil": {"min": 50, "typical": 150, "max": 300}
+  },
+  "special_services": {
+    "reboiler_thermosiphon": {"min": 600, "typical": 1000, "max": 1500},
+    "reboiler_kettle": {"min": 800, "typical": 1200, "max": 2000},
+    "condenser_total": {"min": 800, "typical": 1200, "max": 1800},
+    "condenser_partial": {"min": 400, "typical": 700, "max": 1000},
+    "deaerator": {"min": 2000, "typical": 3500, "max": 5000},
+    "feed_effluent_exchanger": {"min": 200, "typical": 400, "max": 600}
+  },
+  "air_cooler": {
+    "liquid_cooling": {"min": 300, "typical": 450, "max": 700},
+    "gas_cooling": {"min": 30, "typical": 60, "max": 100},
+    "condensing": {"min": 300, "typical": 500, "max": 750}
+  }
+}
