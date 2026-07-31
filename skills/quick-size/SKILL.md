@@ -21,6 +21,10 @@ If the request is really a study — several linked units, a flowsheet, a mass
 balance, a cost estimate — stop and offer `/design:start` instead. Sizing three
 items in a row is still this skill; designing a unit is not.
 
+Two neighbours: if the equipment **already exists** and the question is whether
+it still copes, that is `rate-existing` (and it applies no design margins). If
+you are **checking someone else's number**, that is `design-check`.
+
 ## 1. Load the tools
 
 The PES MCP tools are deferred. Load everything you expect to need in **one**

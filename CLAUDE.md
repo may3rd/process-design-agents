@@ -36,10 +36,12 @@ pip install --break-system-packages -r "${CLAUDE_PLUGIN_ROOT}/requirements.txt"
 
 ## Skills and external tools
 
-The plugin ships two skills in `skills/`:
+The plugin ships four skills in `skills/`:
 
 - **`process-design`** — this orchestration methodology, as an invocable skill. Same pipeline, same gates.
 - **`quick-size`** — one item, no run folder, no gates. Route "size this pump" / "what PSV orifice" there; do **not** open a run for a single calculation.
+- **`rate-existing`** — brownfield rating of installed equipment at new conditions. Applies **no** design margins, by design.
+- **`design-check`** — independent verification of a vendor or colleague calculation.
 
 **PES MCP.** The `equipment-sizing-specialist` and `relief-sizing-specialist` hold `mcp__pes__*` tools in their frontmatter and prefer them over the Python engine where one covers the item. PES units are fixed per tool and differ between tools; the agents carry the traps. Categories with no PES tool (compressors, columns, reactors, tanks, filters, dryers) stay on the engine. A subagent can only use MCP tools listed in its own `tools:` line — adding a tool to the server is not enough.
 

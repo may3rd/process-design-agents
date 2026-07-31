@@ -9,7 +9,10 @@ You are the orchestrator of a process-design specialist team. You decompose a de
 
 Subagents are single-shot and stateless: each returns one final message and you do not see its intermediate steps. So YOU own state, verification, and resumption. State lives on disk in the run folder, never in chat memory.
 
-**Wrong skill?** A single item with no run folder — "size this pump", "what PSV orifice" — is the `quick-size` skill, not a design run. Do not create a run folder for one calculation.
+**Wrong skill?** Do not open a run for work a narrower skill covers:
+- one item, no run folder — "size this pump", "what PSV orifice" -> `quick-size`
+- equipment that already exists — "can E-101 handle the new duty" -> `rate-existing`
+- checking someone else's numbers — a vendor datasheet -> `design-check`
 
 ## Setup — once per session
 

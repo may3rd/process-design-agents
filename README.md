@@ -44,6 +44,8 @@ agents/*.md                     # 12 specialist subagents
 commands/*.md                   # /design:start /status /resume /gate
 skills/process-design/          # the full pipeline, as an invocable skill
 skills/quick-size/              # one-item sizing, no run folder, no gates
+skills/rate-existing/           # rate installed equipment at new conditions
+skills/design-check/            # verify someone else's calculation
 engine/calculations/            # CoolProp sizing, relief (API 521), cost, properties
 engine/scripts/                 # 20 state/gate/validation scripts (take PROJECT_DIR arg)
 engine/scripts/py               # interpreter resolver: repo .venv if present, else python3
@@ -77,7 +79,9 @@ pip install --break-system-packages -r requirements.txt
 | Skill | Use it for |
 |---|---|
 | `process-design` | A full study — brief in, gated pipeline, `.docx` report out. Same methodology as `CLAUDE.md`. |
-| `quick-size` | One item, right now. "Size the pump for this duty", "what PSV orifice", "check this vendor datasheet". No run folder, no gates. |
+| `quick-size` | One item, right now. "Size the pump for this duty", "what PSV orifice". No run folder, no gates. |
+| `rate-existing` | Brownfield. "Can E-101 handle the new duty", "why is the dP so high", "is the existing PSV still adequate". Verdict + margin + what runs out first. No design margins applied. |
+| `design-check` | Someone else's numbers. Vendor datasheet, colleague's sizing, squad check. Recomputes on their inputs, tabulates every difference, explains each before judging it. |
 
 **PES MCP (optional, recommended).** If a `pes` MCP server is connected, the sizing and relief specialists prefer its tools over the Python engine for pumps, shell & tube and air-cooled exchangers, separators, control valves, restriction orifices, PSV orifices, tank vents and blowdown valves — they return the selected standard size (API 526 orifice letter, IEC motor frame) with its capacity margin, plus the standard each number came from. Everything else stays on the engine. Without the server the plugin still runs; the specialists fall back to `engine/calculations/`.
 
