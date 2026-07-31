@@ -29,7 +29,7 @@ Given stream templates with T, P, composition, and mass flow, fill all propertie
 
 Before any property work, verify the runtime:
 ```bash
-cd ${CLAUDE_PLUGIN_ROOT}/engine && ${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 -c "import CoolProp, thermo, chemicals, fluids; print('runtime-ok')"
+cd ${CLAUDE_PLUGIN_ROOT}/engine && "${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" -c "import CoolProp, thermo, chemicals, fluids; print('runtime-ok')"
 ```
 If this fails: stop, report a runtime/dependency error, and do **not** fall back to hand-entered literature values while pretending the phase succeeded.
 
@@ -50,7 +50,7 @@ If this fails: stop, report a runtime/dependency error, and do **not** fall back
 
 The consolidated engine exposes `decision_tree(...)` which routes automatically:
 ```bash
-cd ${CLAUDE_PLUGIN_ROOT}/engine && ${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 - <<'PY'
+cd ${CLAUDE_PLUGIN_ROOT}/engine && "${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" - <<'PY'
 import sys, json
 sys.path.insert(0, '.')
 from calculations.stream_properties import decision_tree
@@ -93,6 +93,6 @@ Satisfy `${CLAUDE_PLUGIN_ROOT}/engine/schemas/process_design/stream_properties.s
 2. Write the checkpoint `<project_folder>/06_stream_properties/06_stream_properties_CHECKPOINT.json` with: `phase_id`, `agent`, `status` (complete/blocked/error), `summary` (3-5 sentences), `output_files` (list), `output_files_verified: true`, `next_action`, `blockers`, `turn`.
 3. Run and report the result:
    ```bash
-   ${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_outputs.py "<project_folder>" 06_stream_properties
+   "${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_outputs.py "<project_folder>" 06_stream_properties
    ```
 4. In your final message: state PASS/WARN/FAIL, list files written, and note the overall energy/mass balance status and any INCOMPLETE units.

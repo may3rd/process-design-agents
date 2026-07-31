@@ -42,9 +42,11 @@ Each phase writes a machine-readable `*.json` (the contract) plus a human `*.md`
 CLAUDE.md                       # orchestrator methodology + phase model + gates
 agents/*.md                     # 12 specialist subagents
 commands/*.md                   # /design:start /status /resume /gate
-skills/                         # optional plugin skills (empty by default)
+skills/process-design/          # the full pipeline, as an invocable skill
+skills/quick-size/              # one-item sizing, no run folder, no gates
 engine/calculations/            # CoolProp sizing, relief (API 521), cost, properties
 engine/scripts/                 # 20 state/gate/validation scripts (take PROJECT_DIR arg)
+engine/scripts/py               # interpreter resolver: repo .venv if present, else python3
 engine/schemas/                 # 12 JSON-Schema phase contracts
 engine/references/              # U-values, material selection
 design-library/                 # prior-run knowledge for recall
@@ -61,10 +63,25 @@ One-time Python setup, run **from the plugin's install folder** (the value of `$
 cd "$CLAUDE_PLUGIN_ROOT"        # or cd into this plugin folder
 uv venv                          # or: python3 -m venv .venv
 ./.venv/bin/pip install -r requirements.txt      # or: uv pip install -r requirements.txt
-./.venv/bin/python3 engine/runtime_doctor.py     # verify the scientific stack imports
+./engine/scripts/py engine/runtime_doctor.py     # verify the scientific stack imports
 ```
 
-The agents and orchestrator call Python via `${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3`.
+Every prompt calls Python through **`${CLAUDE_PLUGIN_ROOT}/engine/scripts/py`**, a 4-line resolver that execs the repo `.venv` when one exists and system `python3` otherwise. `.venv/` is gitignored, so a plugin installed from git has none — that is why nothing hardcodes `.venv/bin/python3`. Without a venv, install the deps into the interpreter that will run them:
+
+```bash
+pip install --break-system-packages -r requirements.txt
+```
+
+## Skills
+
+| Skill | Use it for |
+|---|---|
+| `process-design` | A full study — brief in, gated pipeline, `.docx` report out. Same methodology as `CLAUDE.md`. |
+| `quick-size` | One item, right now. "Size the pump for this duty", "what PSV orifice", "check this vendor datasheet". No run folder, no gates. |
+
+**PES MCP (optional, recommended).** If a `pes` MCP server is connected, the sizing and relief specialists prefer its tools over the Python engine for pumps, shell & tube and air-cooled exchangers, separators, control valves, restriction orifices, PSV orifices, tank vents and blowdown valves — they return the selected standard size (API 526 orifice letter, IEC motor frame) with its capacity margin, plus the standard each number came from. Everything else stays on the engine. Without the server the plugin still runs; the specialists fall back to `engine/calculations/`.
+
+**PFD drawings (optional).** If the `pfd-dxf` skill is installed, `report-writer` turns the flowsheet into a CAD-editable DXF plus a review PDF for Section 5 of the report. Missing skill = a note in Limitations, not a failed run.
 
 ## Usage
 
@@ -84,7 +101,7 @@ Regression tests for the safety-critical math live in `tests/` (run from the plu
 
 ```bash
 cd "$CLAUDE_PLUGIN_ROOT"
-./.venv/bin/python3 -m pytest
+./engine/scripts/py -m pytest
 ```
 
 - `tests/test_relief.py` — relieving pressure, API 526 orifice selection, API 520 vapor capacity, liquid orifice flow, fire case (API 521 Eq. 5) geometry/duty, and governing-scenario logic.

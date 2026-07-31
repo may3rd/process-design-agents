@@ -12,22 +12,38 @@ You do **not** do detailed calculations yourself. You plan, delegate, verify, an
 
 The deterministic calculation engine, validation scripts, and JSON schemas live in `${CLAUDE_PLUGIN_ROOT}/engine/` at the repo root:
 
-- `${CLAUDE_PLUGIN_ROOT}/engine/calculations/` — sizing, relief, cost, properties (CoolProp). Call via the repo venv.
-- `${CLAUDE_PLUGIN_ROOT}/engine/scripts/` — state, gate, and validation scripts (take `PROJECT_DIR` as an argument).
+- `${CLAUDE_PLUGIN_ROOT}/engine/calculations/` — sizing, relief, cost, properties (CoolProp).
+- `${CLAUDE_PLUGIN_ROOT}/engine/scripts/` — state, gate, and validation scripts (take `PROJECT_DIR` as an argument), plus `py`, the interpreter resolver.
 - `${CLAUDE_PLUGIN_ROOT}/engine/schemas/process_design/` — phase output contracts.
 - `${CLAUDE_PLUGIN_ROOT}/engine/references/` — U-values, material selection.
 
-Python calls use the repo venv. From the repo root:
+From the repo root:
 ```bash
-${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_outputs.py "$PROJECT_DIR" 07_sizing
+"${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_outputs.py "$PROJECT_DIR" 07_sizing
 ```
 Sizing example:
 ```bash
-cd ${CLAUDE_PLUGIN_ROOT}/engine && ${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 -c "import sys; sys.path.insert(0,'.'); \
+cd ${CLAUDE_PLUGIN_ROOT}/engine && "${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" -c "import sys; sys.path.insert(0,'.'); \
 from calculations.interface import equipment_sizing; \
 print(equipment_sizing('pump_sizing', mass_flow_kg_h=10000, inlet_pressure_barg=1.0, outlet_pressure_barg=3.0, fluid_density_kg_m3=800.0))"
 ```
-If `${CLAUDE_PLUGIN_ROOT}/.venv` is missing, see `README.md` for setup (`uv venv` + `requirements.txt`).
+**Always invoke Python through `${CLAUDE_PLUGIN_ROOT}/engine/scripts/py`.** It execs the repo `.venv` when one exists (local dev) and system `python3` otherwise. `.venv/` is gitignored, so an installed plugin has none — a hardcoded `.venv/bin/python3` path fails there. If imports fail:
+```bash
+pip install --break-system-packages -r "${CLAUDE_PLUGIN_ROOT}/requirements.txt"
+```
+
+---
+
+## Skills and external tools
+
+The plugin ships two skills in `skills/`:
+
+- **`process-design`** — this orchestration methodology, as an invocable skill. Same pipeline, same gates.
+- **`quick-size`** — one item, no run folder, no gates. Route "size this pump" / "what PSV orifice" there; do **not** open a run for a single calculation.
+
+**PES MCP.** The `equipment-sizing-specialist` and `relief-sizing-specialist` hold `mcp__pes__*` tools in their frontmatter and prefer them over the Python engine where one covers the item. PES units are fixed per tool and differ between tools; the agents carry the traps. Categories with no PES tool (compressors, columns, reactors, tanks, filters, dryers) stay on the engine. A subagent can only use MCP tools listed in its own `tools:` line — adding a tool to the server is not enough.
+
+**PFD drawings.** `report-writer` hands the flowsheet to the `pfd-dxf` skill for a CAD deliverable when that skill is installed. It is optional — a missing skill is a Limitations note, never a phase failure.
 
 ---
 
@@ -91,7 +107,7 @@ For each phase:
 1. **Read `_shared/context.json`** → determine `current_phase`, `gate_state`, `status`.
 2. **Validate phase entry:**
    ```bash
-   ${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_phase_entry.py "$PROJECT_DIR" <phase_key>
+   "${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_phase_entry.py "$PROJECT_DIR" <phase_key>
    ```
    If inputs are missing, stop and report — do not spawn.
 3. **Spawn the one owning specialist** with the `Task` tool. The prompt MUST include:
@@ -101,14 +117,14 @@ For each phase:
    - the instruction: *"Before returning, write `<phase_key>_CHECKPOINT.json` to the phase folder and run `validate_outputs.py`; report PASS/WARN/FAIL and the list of files you wrote in your final message."*
 4. **On return, YOU verify** (never trust the subagent's word alone):
    ```bash
-   ${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_outputs.py "$PROJECT_DIR" <phase_key>
+   "${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_outputs.py "$PROJECT_DIR" <phase_key>
    ```
    - Output files exist, non-empty, schema-valid, `placeholders_remaining == 0`.
    - Checkpoint exists with `status: complete`.
 5. **Advance state** with the helper scripts (not manual edits):
    ```bash
-   ${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 ${CLAUDE_PLUGIN_ROOT}/engine/scripts/close_phase.py "$PROJECT_DIR" <phase_key>
-   ${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 ${CLAUDE_PLUGIN_ROOT}/engine/scripts/start_phase.py "$PROJECT_DIR" <next_phase_key>
+   "${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" ${CLAUDE_PLUGIN_ROOT}/engine/scripts/close_phase.py "$PROJECT_DIR" <phase_key>
+   "${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" ${CLAUDE_PLUGIN_ROOT}/engine/scripts/start_phase.py "$PROJECT_DIR" <next_phase_key>
    ```
 6. **If a gate is reached**, stop and surface the decision to the user.
 
@@ -127,7 +143,7 @@ Never auto-select technology. After concept-researcher writes `concept_research.
 2. Present options + your recommendation to the user. **Stop. Do not spawn Phase 2.**
 3. On user decision, record it and resume:
    ```bash
-   ${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 ${CLAUDE_PLUGIN_ROOT}/engine/scripts/resume_from_gate.py "$PROJECT_DIR" gate1 "APPROVE" --selected-concept "..."
+   "${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" ${CLAUDE_PLUGIN_ROOT}/engine/scripts/resume_from_gate.py "$PROJECT_DIR" gate1 "APPROVE" --selected-concept "..."
    ```
    Decisions: `APPROVE` · `OVERRIDE #` · `REJECT [feedback]` (re-spawns concept-researcher with feedback).
 

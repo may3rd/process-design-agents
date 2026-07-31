@@ -33,7 +33,7 @@ Write (both required):
 
 This agent's cost code lives in the consolidated engine. Prefer it over spreadsheet-style hand calculations. Call from the repo root:
 ```bash
-cd ${CLAUDE_PLUGIN_ROOT}/engine && ${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 -c "import sys, json; sys.path.insert(0,'.'); \
+cd ${CLAUDE_PLUGIN_ROOT}/engine && "${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" -c "import sys, json; sys.path.insert(0,'.'); \
 from calculations.cost_estimation import cost_pressure_vessel; \
 print(json.dumps(cost_pressure_vessel(volume_m3=10.0, diameter_m=2.0, length_m=4.0, design_pressure_barg=9.0, material_factor=1.0, vessel_type='vertical'), indent=2))"
 ```
@@ -108,6 +108,6 @@ State "Class 5 +/-40%" and cost year prominently at the top. Include: equipment 
 2. Write the checkpoint `<project_folder>/09_cost/09_cost_CHECKPOINT.json` with: `phase_id`, `agent`, `status` (complete/blocked/error), `summary` (3-5 sentences), `output_files` (list), `output_files_verified: true`, `next_action`, `blockers`, `turn`.
 3. Run and report the result:
    ```bash
-   ${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_outputs.py "<project_folder>" 09_cost
+   "${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_outputs.py "<project_folder>" 09_cost
    ```
 4. In your final message: state PASS/WARN/FAIL, list files written, and state the budget status (within / over by X% / not stated).

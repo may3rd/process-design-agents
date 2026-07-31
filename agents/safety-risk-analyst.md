@@ -43,7 +43,7 @@ Risk tolerance: <= 6 Acceptable (no additional safeguards); 7-12 ALARP (reduce a
 
 Engine helpers (`calculations.risk_tools`): `risk_matrix_score(severity, likelihood)`, `risk_tolerance(risk)`, `sil_selection(residual_risk)`. Call from repo root:
 ```bash
-cd ${CLAUDE_PLUGIN_ROOT}/engine && ${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 -c "import sys; sys.path.insert(0,'.'); \
+cd ${CLAUDE_PLUGIN_ROOT}/engine && "${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" -c "import sys; sys.path.insert(0,'.'); \
 from calculations.risk_tools import risk_matrix_score, sil_selection; \
 print(risk_matrix_score(4,3), sil_selection(12))"
 ```
@@ -86,6 +86,6 @@ Sections: 1. Scope and Methodology (IEC 61882 HAZOP-style PHA); 2. Chemical Haza
 2. Write the checkpoint `<project_folder>/08_safety/08_safety_review_CHECKPOINT.json` with: `phase_id`, `agent`, `status` (complete/blocked/error), `summary` (3-5 sentences), `output_files` (list), `output_files_verified: true`, `next_action`, `blockers`, `turn`.
 3. Run and report the result:
    ```bash
-   ${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_outputs.py "<project_folder>" 08_safety_review
+   "${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_outputs.py "<project_folder>" 08_safety_review
    ```
 4. In your final message: state PASS/WARN/FAIL, list files written, and state the Gate 2 status (triggered or not, with reason).

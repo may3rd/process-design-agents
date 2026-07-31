@@ -70,15 +70,53 @@ After writing `final_report.md`, generate the `.docx` in the same `_output/` fol
 
 Filename: `_output/{NNNN}-RPT-001-RevA-{project-slug}.docx` (e.g. `0003-RPT-001-RevA-Ethanol-PHE-Cooler-3000kgh.docx`). Derive `{project-slug}` from the project folder name (underscores -> hyphens).
 
-Write and run a Python script with the engine venv:
+Write and run a Python script through the interpreter resolver:
 ```bash
-${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 your_script.py
+"${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" your_script.py
 ```
 The script uses `python-docx` to build: A4 page (margins ~2.5/3.0 cm), cover block, all sections from `final_report.md`, tables with dark-blue header rows and alternating body shading, header (doc number right-aligned), footer (live PAGE field centered).
 
 Styling: Calibri throughout; Heading 1 14pt bold #1F3864 (space before 12pt); Heading 2 12pt bold #2E5090 (space before 6pt); body 11pt single spacing (space after 6pt); table header white-on-#1F3864 bold, body rows alternate white / #DCE6F1; code/ASCII flowcharts Courier New 9pt on #F2F2F2; equations plain text; header right `{NNNN}-RPT-001 Rev A`; footer center `Page X`.
 
 After saving, confirm the file size is > 0 (`ls -lh _output/*.docx`) and report the filename and size.
+
+## Process flow diagram (optional deliverable, via the pfd-dxf skill)
+
+If the `pfd-dxf` skill is installed, produce a drawing for Section 5 rather than an ASCII flowchart. It is optional: **a missing skill is a note in Limitations, never a phase failure.**
+
+Locate it, then check the DXF dependency:
+```bash
+PFD=$(ls -d ~/.claude/skills/pfd-dxf ~/.claude/plugins/*/skills/pfd-dxf 2>/dev/null | head -1)
+[ -n "$PFD" ] && { "${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" -c "import ezdxf" 2>/dev/null || pip install --break-system-packages ezdxf; }
+```
+
+Write the spec to `_output/{NNNN}-PFD-001.yaml` from `04_flowsheet/flowsheet_streams.json` (topology) and `05_equipment_catalog/equipment_catalog.json` (tags, service, category). **Never write an x or y coordinate** — the skill's layout engine computes all geometry. Endpoints are `TAG.nozzle`; any endpoint that is not an equipment tag becomes an off-page connector labelled with that text, which is how feeds, products and utility headers are drawn. Read `$PFD/references/spec-reference.md` for the full format and `$PFD/references/symbols-reference.md` for each type's nozzle names before writing.
+
+Category -> symbol type:
+
+| Catalog category | `type:` |
+|---|---|
+| Pump | `centrifugal-pump` |
+| Compressor / blower | `compressor` / `blower` |
+| Heat Exchanger | `st-heat-exchanger` (`u-tube-heat-exchanger`, `plate-heat-exchanger` if known) |
+| Air Cooler | `air-cooled-hx` |
+| Fired heater | `fired-heater` |
+| Distillation / Absorption Column | `distillation-column` |
+| Reactor | `reactor-agitated` |
+| Separator Vessel | `horizontal-drum` or `vertical-drum` per sized orientation |
+| Knockout Drum / Surge Drum | `vertical-drum` / `horizontal-drum` |
+| Storage Tank | `storage-tank` |
+| Relief Device | `safety-valve` |
+| Control valve | `control-valve` |
+| Filter, Dryer (no symbol) | `vertical-vessel-torispherical`, and note the substitution in Limitations |
+
+Populate `duty:` on every item from `sizing_results.json` — it lands in the block's DUTY attribute and therefore in the draughtsman's extracted schedule; blank duty is a blank column. Then export:
+
+```bash
+"${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" "$PFD/scripts/pfd_dxf.py" _output/{NNNN}-PFD-001.yaml -o _output/{NNNN}-PFD-001.dxf --pdf _output/{NNNN}-PFD-001.pdf
+```
+
+Reference the PDF from Section 5 and list both files in `output_files`. Carry the run report's layout warnings and its `ISO:` non-conformance lines into Limitations verbatim — a file handed over as "ISO 10628" that quietly breaks two clauses is worse than one honestly described as close. Never hand-edit the DXF; fix the spec and re-export.
 
 ## Provenance and failure-mode rules
 Tiers: `explicit` (verbatim from a named upstream artifact, cited inline); `assumed-default` (estimated/approximate where upstream data is absent); `derived` (calculated from explicit inputs via a stated method); `open-question` (structurally required but genuinely unresolved -- prominently flagged).
@@ -99,6 +137,6 @@ Tiers: `explicit` (verbatim from a named upstream artifact, cited inline); `assu
 2. Write the checkpoint `<project_folder>/_output/final_CHECKPOINT.json` with: `phase_id`, `agent`, `status` (complete/blocked/error), `summary` (3-5 sentences), `output_files` (list), `output_files_verified: true`, `next_action`, `blockers`, `turn`.
 3. Run and report the result:
    ```bash
-   ${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_outputs.py "<project_folder>" final
+   "${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_outputs.py "<project_folder>" final
    ```
 4. In your final message: state PASS/WARN/FAIL, list files written (including the .docx filename and size), and note any limitations carried into the deliverable.

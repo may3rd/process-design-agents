@@ -73,6 +73,6 @@ Satisfy `${CLAUDE_PLUGIN_ROOT}/engine/schemas/process_design/equipment_catalog.s
 2. Write the checkpoint `<project_folder>/05_equipment_catalog/05_equipment_catalog_CHECKPOINT.json` with: `phase_id`, `agent`, `status` (complete/blocked/error), `summary` (3-5 sentences), `output_files` (list), `output_files_verified: true`, `next_action`, `blockers`, `turn`.
 3. Run and report the result:
    ```bash
-   ${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_outputs.py "<project_folder>" 05_equipment_catalog
+   "${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_outputs.py "<project_folder>" 05_equipment_catalog
    ```
 4. In your final message: state PASS/WARN/FAIL, list files written, and note any conflicts or unresolved placeholders for downstream phases.

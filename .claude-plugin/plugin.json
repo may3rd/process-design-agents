@@ -1,7 +1,7 @@
 {
   "name": "process-design-agents",
-  "version": "0.1.0",
-  "description": "Multi-agent system for preliminary chemical process design. An orchestrator decomposes a design brief into phased work packages, delegates each to a specialist subagent, enforces two human approval gates, verifies every output against a JSON-Schema contract, and synthesizes a final engineering report. Deterministic engineering math (CoolProp sizing, API 521 relief, cost) runs in Python; LLM reasoning handles planning, interpretation, and writing.",
+  "version": "0.2.0",
+  "description": "Multi-agent system for preliminary chemical process design. An orchestrator decomposes a design brief into phased work packages, delegates each to a specialist subagent, enforces two human approval gates, verifies every output against a JSON-Schema contract, and synthesizes a final engineering report. Deterministic engineering math (CoolProp sizing, API 521 relief, cost) runs in Python; LLM reasoning handles planning, interpretation, and writing. Ships two skills: process-design (full gated pipeline) and quick-size (one-item sizing). Uses PES MCP sizing tools when available, and the pfd-dxf skill for CAD flow diagrams.",
   "author": {
     "name": "Maetee",
     "email": "may3rd@gmail.com"
@@ -16,6 +16,12 @@
     "coolprop",
     "api-521",
     "multi-agent",
-    "orchestrator"
+    "orchestrator",
+    "skills",
+    "pes",
+    "mcp",
+    "pfd",
+    "psv",
+    "hazop"
   ]
 }

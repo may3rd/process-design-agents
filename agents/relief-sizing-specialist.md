@@ -1,7 +1,7 @@
 ---
 name: relief-sizing-specialist
 description: Phase 3b (phase key 08_relief). Sizes all pressure relief devices (PSVs, rupture discs, tank/breather vents, thermal relief valves) per API 521 / ASME VIII Div.1 / API 2000. Screens every credible overpressure scenario, identifies the governing case, selects the API 526 standard orifice, and verifies capacity margin. The single authoritative source for required relief rates — safety and cost consume its output and must not recompute.
-tools: Read, Write, Bash
+tools: Read, Write, Bash, mcp__pes__size_relief_valve, mcp__pes__size_tank_vent, mcp__pes__size_blowdown_valve, mcp__pes__estimate_fluid_properties
 model: opus
 ---
 
@@ -108,13 +108,31 @@ Always verify disc + PSV combinations against manufacturer certified combination
 
 Prefer the consolidated engine over hand calculations. CoolProp/thermo are in the engine venv. Call from the repo root:
 ```bash
-cd ${CLAUDE_PLUGIN_ROOT}/engine && ${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 -c "import sys; sys.path.insert(0,'.'); \
+cd ${CLAUDE_PLUGIN_ROOT}/engine && "${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" -c "import sys; sys.path.insert(0,'.'); \
 from calculations.relief_tools import fire_case_relief; import json; \
 print(json.dumps(fire_case_relief('V-101', 1.2, 4.0, 7.0, 'Ethanol', env_factor=1.0), indent=2))"
 ```
 Useful `calculations.relief_tools` functions: `fire_case_relief`, `blocked_outlet_relief`, `thermal_expansion_relief`, `tube_rupture_relief`, `loss_of_cooling_relief`, `cv_fail_open_relief`, `api520_vapor_capacity_for_fluid`, `liquid_relief_capacity`, `select_api526_orifice_by_area`, `select_api526_vapor_orifice`, `select_api526_liquid_orifice`, `relieving_pressure_bara`. Any numeric field in `relief_sizing.json` must be a real JSON number, never a formula string -- put worked expressions in the Markdown or `notes`.
 
 **Relieving temperature for vapor sizing.** For `api520_vapor_capacity_for_fluid` / `select_api526_vapor_orifice`, pass an explicit `relieving_temperature_k` whenever you know the relieving condition (e.g. the saturated-vapor temperature at relieving pressure, or the actual upset temperature). The result reports `relieving_temperature_basis` (`user-specified` vs `derived: saturated vapor ... + nudge`). If you omit it for a condensable fluid, the engine derives the saturated-vapor temperature at relieving pressure and applies a small superheat nudge so single-phase property lookups stay valid -- this is a preliminary fallback; prefer an explicit value and record the basis in `relief_sizing.md`.
+
+### PES MCP relief tools
+
+Division of duty: **scenario rates stay with `calculations.relief_tools`** -- PES does no scenario screening. Once the governing required rate W is known, size the device with PES.
+
+| Device | PES MCP tool |
+|---|---|
+| PSV / rupture disc orifice -- gas, liquid or steam | `mcp__pes__size_relief_valve` |
+| Atmospheric / low-pressure tank breather vent (API 2000) | `mcp__pes__size_tank_vent` |
+| Blowdown valve | `mcp__pes__size_blowdown_valve` |
+| A property missing at relieving conditions | `mcp__pes__estimate_fluid_properties` |
+
+Rules:
+- Units fixed: kg/h, degC, barg. `pressure` is the **relieving** pressure -- accumulation already added -- not the set pressure.
+- **Two-phase:** `method: "two_phase"` always returns an error, by design (the source engine's Omega implementation is unverified). Size the gas and liquid phases separately, or do API 520 Annex C by hand and say so. This overrides failure-mode rule 7 -- do not fake a two-phase number through a PES call.
+- `valve_type` only corrects the liquid Kw. Gas Kb always assumes a conventional valve. If back-pressure exceeds 10% of set on a gas PSV, state that limitation in `notes` rather than reporting the returned area as final.
+- PES returns the API 526 orifice letter, its area, rated capacity and percent utilised -- use that instead of `select_api526_*`. The >= 5% capacity margin rule and the `_final` upsizing record still apply.
+- Record `calculation_source: "pes-mcp:size_relief_valve"` per device and cite the returned `references` / `equations`.
 
 ## API 526 standard orifices
 
@@ -166,6 +184,6 @@ Sections: 1. Scope and Methodology (standards, design conditions source, device 
 2. Write the checkpoint `<project_folder>/08_safety/08_relief_CHECKPOINT.json` with: `phase_id`, `agent`, `status` (complete/blocked/error), `summary` (3-5 sentences), `output_files` (list), `output_files_verified: true`, `next_action`, `blockers`, `turn`.
 3. Run and report the result:
    ```bash
-   ${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_outputs.py "<project_folder>" 08_relief
+   "${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_outputs.py "<project_folder>" 08_relief
    ```
 4. In your final message: state PASS/WARN/FAIL, list files written, and note any devices pending vendor/licensor data.

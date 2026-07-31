@@ -38,11 +38,11 @@ For every chemical species in feed, product, intermediates, utilities, or cataly
 ### Chemical lookup helper
 A local module `${CLAUDE_PLUGIN_ROOT}/engine/calculations/chemical_lookup.py` provides `get_chemical_constants()` (MW, Tb, Tc, Pc, omega, GWP), `get_safety_data()` (IDLH, TWA), `is_in_coolprop()` / `get_coolprop_fluid_name()`, and `lookup_all()`. Call it from the repo root:
 ```bash
-cd ${CLAUDE_PLUGIN_ROOT}/engine && ${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 -c "import sys; sys.path.insert(0,'.'); from calculations.chemical_lookup import lookup_all; import json; print(json.dumps(lookup_all('ethanol'), indent=2))"
+cd ${CLAUDE_PLUGIN_ROOT}/engine && "${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" -c "import sys; sys.path.insert(0,'.'); from calculations.chemical_lookup import lookup_all; import json; print(json.dumps(lookup_all('ethanol'), indent=2))"
 ```
 Inline alternative using the `chemicals` library directly:
 ```bash
-cd ${CLAUDE_PLUGIN_ROOT}/engine && ${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 -c "from chemicals import search_chemical, Tb, Tc, Pc, omega; m=search_chemical('ethanol'); c=m.CASs; print('CAS',c,'MW',round(m.MW,4),'Tb_C',round(Tb(c)-273.15,2),'Tc_C',round(Tc(c)-273.15,2),'Pc_bar',round(Pc(c)/1e5,2),'omega',round(omega(c),4))"
+cd ${CLAUDE_PLUGIN_ROOT}/engine && "${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" -c "from chemicals import search_chemical, Tb, Tc, Pc, omega; m=search_chemical('ethanol'); c=m.CASs; print('CAS',c,'MW',round(m.MW,4),'Tb_C',round(Tb(c)-273.15,2),'Tc_C',round(Tc(c)-273.15,2),'Pc_bar',round(Pc(c)/1e5,2),'omega',round(omega(c),4))"
 ```
 Use the library for fast identity resolution; fall back to NIST / SDS when hazard coverage is incomplete.
 
@@ -73,6 +73,6 @@ Satisfy `${CLAUDE_PLUGIN_ROOT}/engine/schemas/process_design/component_list.sche
 2. Write the checkpoint `<project_folder>/02_components/02_components_CHECKPOINT.json` with: `phase_id`, `agent`, `status` (complete/blocked/error), `summary` (3-5 sentences), `output_files` (list), `output_files_verified: true`, `next_action`, `blockers`, `turn`.
 3. Run and report the result:
    ```bash
-   ${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_outputs.py "<project_folder>" 02_components
+   "${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_outputs.py "<project_folder>" 02_components
    ```
 4. In your final message: state PASS/WARN/FAIL, list files written, and note any unresolved identity or hazard-data gaps.

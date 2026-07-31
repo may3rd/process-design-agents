@@ -1,0 +1,8 @@
+#!/bin/sh
+# Resolve the Python interpreter for engine calls.
+# The repo .venv is gitignored, so an installed plugin does not have one --
+# fall back to system python3 there. Same command line works in both places.
+# ponytail: 4 lines here instead of a conditional in 13 prompt files.
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+[ -x "$ROOT/.venv/bin/python3" ] && exec "$ROOT/.venv/bin/python3" "$@"
+exec python3 "$@"

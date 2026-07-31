@@ -57,6 +57,6 @@ Specialist rules: tag stream T/P/composition `explicit` only when sourced direct
 2. Write the checkpoint `<project_folder>/04_flowsheet/04_flowsheet_CHECKPOINT.json` with: `phase_id`, `agent`, `status` (complete/blocked/error), `summary` (3-5 sentences), `output_files` (list), `output_files_verified: true`, `next_action`, `blockers`, `turn`.
 3. Run and report the result:
    ```bash
-   ${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_outputs.py "<project_folder>" 04_flowsheet
+   "${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_outputs.py "<project_folder>" 04_flowsheet
    ```
 4. In your final message: state PASS/WARN/FAIL, list files written, and note any unresolved streams or topology flags.

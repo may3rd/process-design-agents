@@ -54,6 +54,6 @@ Satisfy `${CLAUDE_PLUGIN_ROOT}/engine/schemas/process_design/requirements.schema
 2. Write the checkpoint `<project_folder>/00_requirements/00_requirements_CHECKPOINT.json` with: `phase_id`, `agent`, `status` (complete/blocked/error), `summary` (3-5 sentences), `output_files` (list), `output_files_verified: true`, `next_action`, `blockers`, `turn`.
 3. Run and report the result:
    ```bash
-   ${CLAUDE_PLUGIN_ROOT}/.venv/bin/python3 ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_outputs.py "<project_folder>" 00_requirements
+   "${CLAUDE_PLUGIN_ROOT}/engine/scripts/py" ${CLAUDE_PLUGIN_ROOT}/engine/scripts/validate_outputs.py "<project_folder>" 00_requirements
    ```
 4. In your final message: state PASS/WARN/FAIL, list files written, and note any open questions for Gate 1.
