@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "pes": {
+      "type": "http",
+      "url": "https://pes.gcmeapps.com/mcp"
+    }
+  }
+}
